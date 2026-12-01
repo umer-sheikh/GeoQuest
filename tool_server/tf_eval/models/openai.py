@@ -4,7 +4,7 @@ import os
 from typing import List
 import time
 import copy
-from .template_instruct import *
+from concurrent.futures import ThreadPoolExecutor
 from ..utils.utils import *
 from ..tool_inferencer.dynamic_batch_manager import DynamicBatchItem
 from ..utils.rs_agent_prompt import RS_AGENT_PROMPT
@@ -23,18 +23,22 @@ class OpenAIModels(tp_model):
         api_key: str = None,
         max_model_len: int = None,
         temperature: float = 0.4,
-        retries: int = 3
+        retries: int = 3,
+        base_url: str = None,         # any OpenAI-compatible server, e.g. http://localhost:8000/v1 (vLLM) or https://openrouter.ai/api/v1
+        api_key_env: str = "OPENAI_API_KEY",
     ):
         # Initialize OpenAI client
-        api_key = api_key or os.getenv("OPENAI_API_KEY")
+        api_key = api_key or os.getenv(api_key_env)
+        if not api_key and base_url:
+            api_key = "EMPTY"         # local servers (vLLM) do not check the key
         if not api_key:
-            raise ValueError("OpenAI API key not provided or missing in environment variable OPENAI_API_KEY")
+            raise ValueError(f"OpenAI API key not provided or missing in environment variable {api_key_env}")
 
-        self.client = OpenAI(api_key=api_key)
+        self.client = OpenAI(api_key=api_key, base_url=base_url)
         self.model_name = pretrained
-        self.temperature = temperature
+        self.temperature = float(temperature)
         self.system_prompt = RS_AGENT_PROMPT
-        self.retries = retries
+        self.retries = int(retries)
         self.max_new_tokens = None
         self.default_max_new_tokens = 256
         if max_model_len is None:
@@ -47,7 +51,7 @@ class OpenAIModels(tp_model):
                 context_window = 8192
             self.max_model_len = context_window
         else:
-            self.max_model_len = max_model_len
+            self.max_model_len = int(max_model_len)
 
         logger.info(
             f"[Init] OpenAIModels initialized with model='{self.model_name}', "
@@ -135,8 +139,7 @@ class OpenAIModels(tp_model):
         else:
             inputs = [self.form_input_from_msg(batch)]
 
-        outputs = []
-        for item, conv in zip(batch, inputs):
+        def generate_one(conv):
             retries = self.retries
             while retries > 0:
                 try:
@@ -153,25 +156,26 @@ class OpenAIModels(tp_model):
                             max_tokens=self.max_new_tokens,
                             temperature=self.temperature,
                         )
-                    print(response)                  
-                    output_text = response.choices[0].message.content.strip()
-
-                    if is_dynamic_batch:
-                        # update dynamic batch items safely
-                        item.model_response.append(output_text)
-                        self.append_conversation_fn(
-                            item.conversation, output_text, "assistant"
-                        )
-
-                    outputs.append(output_text)
-                    break
+                    logger.debug(response)
+                    return (response.choices[0].message.content or "").strip()
 
                 except Exception as e:
                     retries -= 1
                     logger.error(f"[OpenAI Error] {e} | Retries left: {retries}")
                     time.sleep(1)
                     if retries == 0:
-                        outputs.append(f"Error generating response: {e}")
+                        return f"Error generating response: {e}"
+
+        # one request per batch item, sent concurrently
+        with ThreadPoolExecutor(max_workers=max(1, len(inputs))) as ex:
+            outputs = list(ex.map(generate_one, inputs))
+
+        if is_dynamic_batch:
+            for item, output_text in zip(batch, outputs):
+                item.model_response.append(output_text)
+                self.append_conversation_fn(
+                    item.conversation, output_text, "assistant"
+                )
 
                 # Return last output for step inference
         return [outputs[-1]] if outputs else None

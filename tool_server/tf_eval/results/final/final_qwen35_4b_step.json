@@ -1,0 +1,24 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_qwen35_4b",
+    "metrics": {
+        "inst_acc": 99.4932,
+        "tool_acc": 97.4324,
+        "arg_acc1": 96.5034,
+        "arg_acc2": 62.8885,
+        "answer_acc": 94.8771,
+        "count_non_gen_samples": 1017,
+        "count_gen_samples": 144
+    },
+    "error_breakdown": {
+        "no_valid_action": 29,
+        "action_is_not_valid_dict": 0,
+        "missing_name_key": 0,
+        "name_not_in_tools": 1,
+        "incorrect_tool_called": 122,
+        "missing_arguments_key": 1,
+        "required_argument_missing": 55,
+        "arguments_is_not_valid_dict": 0,
+        "argument_values_not_matching": 1990
+    }
+}

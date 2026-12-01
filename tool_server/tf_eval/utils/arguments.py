@@ -25,6 +25,7 @@ class TaskArguments:
     task_type: Optional[str] = field(default="e2e")
     cache_dir: Optional[str] = field(default=None,)
     save_dir: Optional[str] = field(default=None,)
+    tool_mode: Optional[str] = field(default="live")  # live | replay
 
     def __post_init__(self):
         for attr in ["resume_from_ckpt", "save_to_ckpt"]:

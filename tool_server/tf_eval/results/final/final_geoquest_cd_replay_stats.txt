@@ -1,0 +1,28 @@
+samples=1169 tool_calls=4690
+  served=3273 (69.8%)  computed=396 (8.4%)  miss=958 (20.4%)  dependency=17 (0.4%)  harness=40 (0.9%)  model error=6 (0.1%)
+
+tool                              served    computed        miss  dependency     harness model error
+AddPoisLayer                        1066           0          14           3           0           0
+GetAreaBoundary                      671           0          25           0           0           0
+TextToBbox                           146           0         376           0           0           0
+ComputeDistance                      476           0          23           9           0           0
+Calculator                           148         246           0           0           0           6
+AddIndexLayer                        246           0           0           0           0           0
+CountGivenObject                      32           0         205           0           0           0
+RegionAttributeDescription           105           0          75           0           0           0
+Solver                                 4         150           0           0           0           0
+SegmentObjectPixels                   12           0         129           0           0           0
+ComputeIndexChange                   123           0           0           0           0           0
+ChangeDetection                       60           0          25           0          35           0
+ImageDescription                      11           0          56           0           0           0
+GetBboxFromGeotiff                    31           0           1           0           0           0
+DrawBox                               27           0           5           0           0           0
+GoogleSearch                          19           0          12           0           0           0
+ShowIndexLayer                        23           0           3           0           0           0
+DisplayOnMap                          20           0           0           5           0           0
+DisplayOnGeotiff                      21           0           0           0           0           0
+Plot                                  19           0           1           0           0           0
+AddText                                7           0           3           0           4           0
+ObjectDetection                        2           0           5           0           0           0
+OCR                                    4           0           0           0           0           0
+load_image                             0           0           0           0           1           0

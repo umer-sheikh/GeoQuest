@@ -57,6 +57,7 @@ class TFEvaluator():
             controller_addr = self.script_args.controller_addr,
             cache_dir=self.task_args.cache_dir,
             save_dir=self.task_args.save_dir,
+            tool_mode=self.task_args.tool_mode,
         )
         print("initializing evaluator done")
 
@@ -136,7 +137,8 @@ class TFEvaluator():
             # --- If finished normally ---
             self.log_inference_time(task_name, task_config, start_time, ckpt_path, ckpt_samples, interrupted=False)
 
-            # breakpoint()
+            if os.getenv("TF_EVAL_SKIP_SCORE") == "1":   # inference only (e.g. parallel shards)
+                continue
             res_log = dataset.evaluate()
             if is_main_process() or "vllm_models" in self.model_args.model:
                 logger.info(f"evaluation of {task_name} completed")

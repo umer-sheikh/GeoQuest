@@ -1,0 +1,12 @@
+# env "vllm": serving MBZUAI/OpenEarthAgent (Qwen3-4B) and multi-turn GRPO (rl/). Python 3.10, CUDA 12.x.
+vllm==0.13.0
+torch==2.9.0
+transformers==4.57.6
+peft==0.21.2
+accelerate==1.15.0
+bitsandbytes==0.50.2
+anthropic==1.15.0
+openai==2.15.0
+sympy==1.14.0
+requests==2.32.5
+loguru==0.7.3

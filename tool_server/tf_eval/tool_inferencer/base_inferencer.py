@@ -10,8 +10,6 @@ from ..models.abstract_model import tp_model
 from .dynamic_batch_manager import DynamicBatchManager
 from ..utils.utils import *
 from ..utils.log_utils import get_logger
-from ...tool_workers.tool_manager.base_manager import ToolManager
-from ...tool_workers.cache_manager.base_cache_manager import CacheManager
 MAX_TOOL_TEXT_CHARS = 3000
 
 import torch.distributed as dist
@@ -30,6 +28,7 @@ class BaseToolInferencer(object):
         controller_addr: str = "http://0.0.0.0:20001",
         cache_dir: str | None = None,
         save_dir: str | None = None,
+        tool_mode: str = "live",
     ):
         self.accelerator = Accelerator()
         self.tp_model = tp_model
@@ -51,9 +50,21 @@ class BaseToolInferencer(object):
             stop_token=self.stop_token,
             generate_conversation_fn = self.tp_model.generate_conversation_fn,
         )
-        self.tool_manager = ToolManager()
-        self.cache_manager = CacheManager(cache_dir,save_dir)
-        self.available_models = self.tool_manager.available_tools
+        # tool_mode="live": real tool servers (+ official GIS cache)
+        # tool_mode="replay": every tool answered from the sample's recorded trajectory, nothing is executed
+        self.tool_mode = tool_mode
+        if self.tool_mode == "replay":
+            from ...tool_workers.cache_manager.replay_cache_manager import ReplayCacheManager
+            self.replay_manager = ReplayCacheManager()
+            self.available_models = self.replay_manager.available_tools
+        elif self.tool_mode == "live":
+            from ...tool_workers.tool_manager.base_manager import ToolManager
+            from ...tool_workers.cache_manager.base_cache_manager import CacheManager
+            self.tool_manager = ToolManager()
+            self.cache_manager = CacheManager(cache_dir,save_dir)
+            self.available_models = self.tool_manager.available_tools
+        else:
+            raise ValueError(f"Unknown tool_mode: {tool_mode}")
         logger.info(f"{len(self.available_models)} available models: {self.available_models}")
 
     def batch_tool_response_to_next_round_input(self):
@@ -212,12 +223,14 @@ class BaseToolInferencer(object):
                         api_params["gpkg"] = gpkg
 
                     use_cache_successful = False
-                    if api_name in USE_CACHE_TOOLS:
+                    if self.tool_mode == "replay":
+                        tool_response = self.replay_manager.get_response(item,api_name,api_params)
+                    elif api_name in USE_CACHE_TOOLS:
                         tool_response = self.cache_manager.get_response(item,api_name,api_params)
                         if tool_response['error_code'] == 0:
                             use_cache_successful = True
                             logger.info("Use cache successful")
-                    if api_name not in USE_CACHE_TOOLS or not use_cache_successful:
+                    if self.tool_mode == "live" and (api_name not in USE_CACHE_TOOLS or not use_cache_successful):
                         tool_response = self.tool_manager.call_tool(api_name, api_params)
                     res_text = tool_response['text']    
                     if isinstance(res_text, str) and len(res_text) > MAX_TOOL_TEXT_CHARS:
@@ -323,6 +336,8 @@ class BaseToolInferencer(object):
                 results = self.manager.pop_qualified_items()
                 for res in results:
                     idx = res["meta_data"]["idx"]
+                    if self.tool_mode == "replay":
+                        self.replay_manager.release(idx)
                     self.dataset.store_results(dict(idx=idx,results=res))
 
                 # Parse tool config and generate tool response

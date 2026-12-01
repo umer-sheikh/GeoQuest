@@ -1,0 +1,18 @@
+# env "qwen35": Qwen3.5 SFT and serving, GeoQuest generation / probe / dataset building. Python 3.12.
+# Our driver supports CUDA 12.8, so torch and vLLM are the cu129 builds (the default vLLM >= 0.25 wheel targets cu130):
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu129
+#   pip install <vLLM 0.25.0+cu129 wheel from the vLLM GitHub release>
+# vLLM needs VLLM_USE_FLASHINFER_SAMPLER=0 without a matching nvcc (set in final_eval.sh).
+transformers==5.22.2
+peft==0.21.2
+accelerate==1.15.0
+bitsandbytes==0.50.2
+flash-linear-attention==0.6.0
+anthropic==2.6.0
+openai==3.46.0
+numpy==2.3.5
+sympy==1.14.0
+PyYAML==6.0.3
+requests==2.34.2
+loguru==0.7.3
+tqdm==4.70.1

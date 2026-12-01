@@ -1,0 +1,24 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_exp8_imglist",
+    "metrics": {
+        "inst_acc": 99.527,
+        "tool_acc": 97.6351,
+        "arg_acc1": 95.9797,
+        "arg_acc2": 63.277,
+        "answer_acc": 94.9298,
+        "count_non_gen_samples": 1011,
+        "count_gen_samples": 145
+    },
+    "error_breakdown": {
+        "no_valid_action": 28,
+        "action_is_not_valid_dict": 0,
+        "missing_name_key": 0,
+        "name_not_in_tools": 0,
+        "incorrect_tool_called": 112,
+        "missing_arguments_key": 0,
+        "required_argument_missing": 98,
+        "arguments_is_not_valid_dict": 0,
+        "argument_values_not_matching": 1936
+    }
+}

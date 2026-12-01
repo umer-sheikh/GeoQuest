@@ -69,6 +69,13 @@ class BaseEvalDataset(Dataset):
             self.load_ckpt_path = self.task_args.resume_from_ckpt[self.task_name]
             self.resume_from_ckpt(self.load_ckpt_path)
         
+        # optional sharding of the remaining items across parallel processes: TF_EVAL_SHARD="k/n"
+        shard = os.getenv("TF_EVAL_SHARD")
+        if shard:
+            k, n = map(int, shard.split("/"))
+            self.meta_data = self.meta_data[k::n]
+            logger.info(f"shard {k}/{n}: {len(self.meta_data)} items")
+
         if task_args.save_to_ckpt and self.task_name in self.task_args.save_to_ckpt:
             logger.info(f"save to ckpt path: {self.task_args.save_to_ckpt}")
             self.save_ckpt_path = self.task_args.save_to_ckpt[self.task_name]

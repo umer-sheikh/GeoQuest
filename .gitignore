@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+gee_key/
+# data, models and run outputs (large / licensed separately)
+data
+models/
+checkpoints/
+logs/
+tool_server/tf_eval/scripts/logs/
+tool_server/tool_workers/logs/
+tool_server/tf_eval/results/eval/
+tool_server/tf_eval/results/infer/
+tool_server/tf_eval/tasks/rsagent/data

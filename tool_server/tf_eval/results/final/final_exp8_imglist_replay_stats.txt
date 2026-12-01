@@ -1,0 +1,28 @@
+samples=1169 tool_calls=5830
+  served=3417 (58.6%)  computed=494 (8.5%)  miss=1701 (29.2%)  dependency=36 (0.6%)  harness=153 (2.6%)  model error=29 (0.5%)
+
+tool                              served    computed        miss  dependency     harness model error
+AddPoisLayer                        1070           0          12           6           0           0
+GetAreaBoundary                      672           0          17           0           0           0
+TextToBbox                           174           0         484           0           2           0
+ComputeDistance                      474           0          41           6           0           0
+Calculator                           185         255           0           0           0          27
+RegionAttributeDescription           132           0         253           0           2           0
+ChangeDetection                       69           0          85           0         140           0
+AddIndexLayer                        244           0           0           7           0           0
+Solver                                 4         239           0           0           0           2
+ImageDescription                      16           0         209           0           1           0
+CountGivenObject                      26           0         177           0           2           0
+SegmentObjectPixels                   17           0         167           0           0           0
+ObjectDetection                       18           0         115           0           1           0
+ComputeIndexChange                   122           0           0           5           0           0
+DrawBox                               45           0          29           0           0           0
+GoogleSearch                          10           0          62           0           0           0
+AddText                                8           0          32           0           4           0
+DisplayOnMap                          29           0           0           8           0           0
+ShowIndexLayer                        32           0           0           3           0           0
+GetBboxFromGeotiff                    31           0           3           0           0           0
+DisplayOnGeotiff                      20           0           0           1           0           0
+Plot                                  13           0           5           0           0           0
+OCR                                    6           0          10           0           0           0
+SummarizeImage                         0           0           0           0           1           0

@@ -12,10 +12,25 @@ logger = get_logger(__name__)
 task_config = get_task_config_from_current_dir(__file__)
 
 from openai import OpenAI
-api_key = os.getenv("OPENAI_API_KEY")
-if not api_key:
-    raise ValueError("OpenAI API key not provided or missing in environment variable OPENAI_API_KEY")
-client = OpenAI(api_key=api_key)
+# Answer judge for Ans. (e2e) and Summ. (step).
+# JUDGE_BACKEND=claude (default): Claude through the Anthropic API (JUDGE_MODEL default
+#   claude-sonnet-5-5, effort low, key ANTHROPIC_API_KEY). Same official EVAL_PROMPT and the
+#   official score parsing (extract_score); only the judge model changes.
+# JUDGE_BACKEND=openai: the official judge (gpt-4o-mini via OpenAI). JUDGE_BASE_URL / JUDGE_API_KEY
+#   allow the same judge through another OpenAI-compatible endpoint (e.g. OpenRouter: openai/gpt-4o-mini).
+JUDGE_BACKEND = os.getenv("JUDGE_BACKEND", "claude")
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-sonnet-5-5" if JUDGE_BACKEND == "claude"
+                        else task_config.get("llm_judge", "gpt-4o-mini"))
+JUDGE_THREADS = int(os.getenv("JUDGE_THREADS", "16"))
+_client = None
+def get_judge_client():
+    global _client
+    if _client is None:
+        api_key = os.getenv("JUDGE_API_KEY") or os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("Judge API key missing: set JUDGE_API_KEY or OPENAI_API_KEY")
+        _client = OpenAI(api_key=api_key, base_url=os.getenv("JUDGE_BASE_URL"))
+    return _client
 
 LOG_DIR = "logs/scores"
 os.makedirs(LOG_DIR, exist_ok=True)
@@ -148,21 +163,94 @@ def extract_score(eval_text: str):
             return 0.0
     return 0.0
 
+_claude = None
+_judge_cache = None     # prompt -> evaluation text; filled in parallel before the official scoring loop
+_judge_collect = None   # list while collecting the prompts the scoring loop will judge
+
+
+def judge_cache():
+    """Verdicts already in logs/scores/LLM_scores.jsonl are reused (re-scoring costs no API calls)."""
+    global _judge_cache
+    if _judge_cache is None:
+        _judge_cache = {}
+        path = os.path.join(LOG_DIR, "LLM_scores.jsonl")
+        if os.path.exists(path):
+            for line in open(path, encoding="utf-8"):
+                try:
+                    r = json.loads(line)
+                    _judge_cache[f"{EVAL_PROMPT}\n\nQuestion: {r['question']}\nGround Truth Answer: {r['ground_truth']}\nPredicted Answer: {r['predicted']}\n"] = r["evaluation"]
+                except Exception:
+                    pass
+    return _judge_cache
+
+
+def claude_score(evaluation):
+    """Score from a Claude verdict. Claude sometimes writes a sentence of reasoning before the
+    JSON object, and the official extract_score would then take the first number of that
+    sentence; so the "Score" field is read first (official parsing as fallback), clipped to [0, 1]."""
+    m = re.search(r'"Score"\s*:\s*([-+]?\d*\.?\d+)', evaluation)
+    score = float(m.group(1)) if m else extract_score(evaluation)
+    return min(1.0, max(0.0, score))
+
+
+def claude_evaluate(prompt):
+    """One Claude judge call; returns the evaluation text (score 0 on an API error or refusal)."""
+    global _claude
+    import anthropic
+    if _claude is None:
+        _claude = anthropic.Anthropic(max_retries=6)
+    try:
+        r = _claude.beta.messages.create(
+            model=JUDGE_MODEL,
+            max_tokens=2000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            output_config={"effort": "low"},
+            messages=[{"role": "user", "content": prompt}],
+        )
+    except anthropic.APIError as e:
+        logger.error(f"judge error: {e}")
+        return '{"Score": 0.0, "Justification": "judge error"}'
+    if r.stop_reason == "refusal":
+        return '{"Score": 0.0, "Justification": "judge refusal"}'
+    return "".join(b.text for b in r.content if b.type == "text").strip()
+
+
+def prefetch_judge(prompts):
+    """Judge all prompts concurrently (the official scoring loop then reads the cache)."""
+    from concurrent.futures import ThreadPoolExecutor
+    cache = judge_cache()
+    todo = [p for p in dict.fromkeys(prompts) if p not in cache]
+    logger.info(f"judging {len(todo)} answers with {JUDGE_MODEL} ({JUDGE_THREADS} threads; "
+                f"{len(set(prompts)) - len(todo)} verdicts reused)")
+    with ThreadPoolExecutor(JUDGE_THREADS) as ex:
+        for p, text in zip(todo, ex.map(claude_evaluate, todo)):
+            cache[p] = text
+
+
 def sim_score(ans_gold: str,ans_pred: str, question: str):
     if not ans_pred:
         return 0.0
     
     prompt = f"{EVAL_PROMPT}\n\nQuestion: {question}\nGround Truth Answer: {ans_gold}\nPredicted Answer: {ans_pred}\n"
 
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0,
-        max_tokens=150
-    )
-
-    evaluation = response.choices[0].message.content.strip()
-    score = extract_score(evaluation)
+    if _judge_collect is not None:          # collection pass: no call, no log
+        _judge_collect.append(prompt)
+        return 0.0
+    if JUDGE_BACKEND == "claude":
+        cache = judge_cache()
+        if prompt not in cache:
+            cache[prompt] = claude_evaluate(prompt)
+        evaluation = cache[prompt]
+    else:
+        response = get_judge_client().chat.completions.create(
+            model=JUDGE_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            max_tokens=150
+        )
+        evaluation = response.choices[0].message.content.strip()
+    score = claude_score(evaluation) if JUDGE_BACKEND == "claude" else extract_score(evaluation)
     log_path = os.path.join(LOG_DIR, f"LLM_scores.jsonl")
     entry = {
         "question": question,
@@ -203,9 +291,9 @@ def load_dataset(file_path, num_samples=None):
 
 def load_data_function():
     
-    dataset_path = task_config["dataset_path"]
+    dataset_path = os.getenv("RSAGENT_DATASET", task_config["dataset_path"])  # GeoQuest probe: replay any trace file
     image_dir_path = task_config["image_dir_path"]
-    num_samples = task_config['num_sample']
+    num_samples = int(os.getenv("RSAGENT_NUM_SAMPLE", task_config['num_sample']))  # env override for quick runs
     task_type = task_config['task_type'] # e2e or step
     dataset = load_dataset(dataset_path, num_samples)
 
@@ -221,6 +309,16 @@ def load_data_function():
             for img in images
         ]
         item.pop("images")
+        if os.getenv("OEA_IMAGE_LIST") == "1" and images:   # image-count signal (GeoQuest runs 4-8)
+            tag = "\n\nImages: " + ", ".join(f"img_{i + 1}" for i in range(len(images)))
+            conv = [dict(t) for t in item["conversation"]]
+            q = conv[0]["value"].split("\n\nQuestion:", 1)[1].strip()
+            conv[0]["value"] = conv[0]["value"].rstrip() + tag
+            for t in conv[1:]:
+                if t["from"] == "human" and t["value"].strip() == q:
+                    t["value"] = t["value"].rstrip() + tag
+                    break
+            item["conversation"] = conv
         if task_type == "e2e":
             text = item["conversation"][0]["value"].split("\n\nQuestion:", 1)[1].strip() # text = question
             label = item.pop("label", None)
@@ -285,6 +383,22 @@ def compare_tool_sequences(API_names_gt, API_names_pred):
     return same_order, any_order, unique_ok
 
 def evaluate_function(results,meta_data):
+    """Official scoring. With the Claude judge, a first pass over copies of the inputs only
+    collects the answers to judge; they are judged concurrently, then the official pass runs."""
+    global _judge_collect
+    if JUDGE_BACKEND == "claude":
+        import copy
+        _judge_collect = []
+        try:
+            _evaluate_function(copy.deepcopy(results), copy.deepcopy(meta_data))
+            prompts = _judge_collect
+        finally:
+            _judge_collect = None
+        prefetch_judge(prompts)
+    return _evaluate_function(results, meta_data)
+
+
+def _evaluate_function(results,meta_data):
 
     results_dict = {res["idx"]: res for res in results}
     meta_dict = {meta["idx"]: meta for meta in meta_data}

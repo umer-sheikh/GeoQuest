@@ -1,0 +1,154 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_geoquest2",
+    "metrics": {
+        "perception_f1": 30.689743606074803,
+        "operation_f1": 44.52004773964803,
+        "logic_f1": 56.60062976418915,
+        "gis_f1": 93.88414287293656,
+        "total_tool_calls_gt": 5920,
+        "total_actions_parsed": 8556,
+        "total_tool_calls_pred": 7387,
+        "tool_call_error": 3644,
+        "answer_acc": 66.3271,
+        "answer_acc_w_gen": 60.6897,
+        "all_tools_called_any_order": 0.660393498716852,
+        "all_tools_called_same_order": 0.6544054747647562,
+        "all_tools_called_unique": 0.7159965782720273,
+        "avg_steps_taken": 7.3378956372968345,
+        "total_gen_samples": 145
+    },
+    "error_breakdown": {
+        "ans_not_reached": 177,
+        "name_not_in_tools": 0,
+        "no_valid_action_taken": 0,
+        "no_action_found": 6,
+        "action_found_but_wrong_syntax": 16,
+        "answer_reached_without_tool_calls": 0,
+        "Multiple_tool_calls_in_single_step": 0
+    },
+    "total_gt_calls_per_tool": {
+        "Calculator": 587,
+        "OCR": 10,
+        "DrawBox": 71,
+        "AddText": 30,
+        "GoogleSearch": 34,
+        "Plot": 22,
+        "Solver": 187,
+        "TextToBbox": 369,
+        "ImageDescription": 21,
+        "RegionAttributeDescription": 363,
+        "CountGivenObject": 158,
+        "ChangeDetection": 100,
+        "SegmentObjectPixels": 34,
+        "ObjectDetection": 21,
+        "GetAreaBoundary": 677,
+        "AddPoisLayer": 1082,
+        "ComputeDistance": 499,
+        "DisplayOnMap": 36,
+        "AddIndexLayer": 246,
+        "ComputeIndexChange": 123,
+        "ShowIndexLayer": 29,
+        "GetBboxFromGeotiff": 31,
+        "DisplayOnGeotiff": 21,
+        "Terminate": 1169
+    },
+    "total_pred_calls_per_tool": {
+        "Calculator": {
+            "called": 450,
+            "success": 423
+        },
+        "OCR": {
+            "called": 8,
+            "success": 6
+        },
+        "DrawBox": {
+            "called": 70,
+            "success": 29
+        },
+        "AddText": {
+            "called": 15,
+            "success": 6
+        },
+        "GoogleSearch": {
+            "called": 72,
+            "success": 22
+        },
+        "Plot": {
+            "called": 17,
+            "success": 15
+        },
+        "Solver": {
+            "called": 161,
+            "success": 161
+        },
+        "TextToBbox": {
+            "called": 2018,
+            "success": 148
+        },
+        "ImageDescription": {
+            "called": 160,
+            "success": 18
+        },
+        "RegionAttributeDescription": {
+            "called": 419,
+            "success": 136
+        },
+        "CountGivenObject": {
+            "called": 311,
+            "success": 21
+        },
+        "ChangeDetection": {
+            "called": 412,
+            "success": 61
+        },
+        "SegmentObjectPixels": {
+            "called": 224,
+            "success": 12
+        },
+        "ObjectDetection": {
+            "called": 38,
+            "success": 2
+        },
+        "GetAreaBoundary": {
+            "called": 756,
+            "success": 670
+        },
+        "AddPoisLayer": {
+            "called": 1126,
+            "success": 1077
+        },
+        "ComputeDistance": {
+            "called": 645,
+            "success": 477
+        },
+        "DisplayOnMap": {
+            "called": 39,
+            "success": 24
+        },
+        "AddIndexLayer": {
+            "called": 246,
+            "success": 246
+        },
+        "ComputeIndexChange": {
+            "called": 123,
+            "success": 123
+        },
+        "ShowIndexLayer": {
+            "called": 15,
+            "success": 15
+        },
+        "GetBboxFromGeotiff": {
+            "called": 40,
+            "success": 31
+        },
+        "DisplayOnGeotiff": {
+            "called": 22,
+            "success": 20
+        },
+        "Terminate": {
+            "called": 992,
+            "success": 0
+        }
+    }
+}

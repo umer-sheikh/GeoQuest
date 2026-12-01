@@ -1,0 +1,24 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_geoquest1",
+    "metrics": {
+        "inst_acc": 99.6115,
+        "tool_acc": 98.1926,
+        "arg_acc1": 96.9257,
+        "arg_acc2": 61.875,
+        "answer_acc": 93.4191,
+        "count_non_gen_samples": 1014,
+        "count_gen_samples": 145
+    },
+    "error_breakdown": {
+        "no_valid_action": 23,
+        "action_is_not_valid_dict": 0,
+        "missing_name_key": 0,
+        "name_not_in_tools": 0,
+        "incorrect_tool_called": 84,
+        "missing_arguments_key": 0,
+        "required_argument_missing": 75,
+        "arguments_is_not_valid_dict": 0,
+        "argument_values_not_matching": 2075
+    }
+}

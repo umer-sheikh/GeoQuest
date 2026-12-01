@@ -1,0 +1,24 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_oea_4b",
+    "metrics": {
+        "inst_acc": 99.5777,
+        "tool_acc": 97.3142,
+        "arg_acc1": 96.1824,
+        "arg_acc2": 62.4493,
+        "answer_acc": 93.1527,
+        "count_non_gen_samples": 1015,
+        "count_gen_samples": 143
+    },
+    "error_breakdown": {
+        "no_valid_action": 25,
+        "action_is_not_valid_dict": 0,
+        "missing_name_key": 0,
+        "name_not_in_tools": 0,
+        "incorrect_tool_called": 134,
+        "missing_arguments_key": 0,
+        "required_argument_missing": 67,
+        "arguments_is_not_valid_dict": 0,
+        "argument_values_not_matching": 1997
+    }
+}

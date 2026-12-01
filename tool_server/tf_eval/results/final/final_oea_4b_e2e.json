@@ -1,0 +1,154 @@
+{
+    "task_name": "rsagent",
+    "model_name": "final_oea_4b",
+    "metrics": {
+        "perception_f1": 52.52901482414245,
+        "operation_f1": 54.1801030906226,
+        "logic_f1": 55.27015895834996,
+        "gis_f1": 97.58490493853735,
+        "total_tool_calls_gt": 5920,
+        "total_actions_parsed": 6435,
+        "total_tool_calls_pred": 5266,
+        "tool_call_error": 1200,
+        "answer_acc": 66.8154,
+        "answer_acc_w_gen": 72.4138,
+        "all_tools_called_any_order": 0.6783575705731394,
+        "all_tools_called_same_order": 0.6706586826347305,
+        "all_tools_called_unique": 0.7057313943541489,
+        "avg_steps_taken": 5.520102651839179,
+        "total_gen_samples": 145
+    },
+    "error_breakdown": {
+        "ans_not_reached": 33,
+        "name_not_in_tools": 0,
+        "no_valid_action_taken": 0,
+        "no_action_found": 15,
+        "action_found_but_wrong_syntax": 3,
+        "answer_reached_without_tool_calls": 0,
+        "Multiple_tool_calls_in_single_step": 0
+    },
+    "total_gt_calls_per_tool": {
+        "Calculator": 587,
+        "OCR": 10,
+        "DrawBox": 71,
+        "AddText": 30,
+        "GoogleSearch": 34,
+        "Plot": 22,
+        "Solver": 187,
+        "TextToBbox": 369,
+        "ImageDescription": 21,
+        "RegionAttributeDescription": 363,
+        "CountGivenObject": 158,
+        "ChangeDetection": 100,
+        "SegmentObjectPixels": 34,
+        "ObjectDetection": 21,
+        "GetAreaBoundary": 677,
+        "AddPoisLayer": 1082,
+        "ComputeDistance": 499,
+        "DisplayOnMap": 36,
+        "AddIndexLayer": 246,
+        "ComputeIndexChange": 123,
+        "ShowIndexLayer": 29,
+        "GetBboxFromGeotiff": 31,
+        "DisplayOnGeotiff": 21,
+        "Terminate": 1169
+    },
+    "total_pred_calls_per_tool": {
+        "Calculator": {
+            "called": 721,
+            "success": 677
+        },
+        "OCR": {
+            "called": 17,
+            "success": 3
+        },
+        "DrawBox": {
+            "called": 88,
+            "success": 52
+        },
+        "AddText": {
+            "called": 14,
+            "success": 8
+        },
+        "GoogleSearch": {
+            "called": 62,
+            "success": 14
+        },
+        "Plot": {
+            "called": 19,
+            "success": 19
+        },
+        "Solver": {
+            "called": 219,
+            "success": 219
+        },
+        "TextToBbox": {
+            "called": 580,
+            "success": 164
+        },
+        "ImageDescription": {
+            "called": 50,
+            "success": 9
+        },
+        "RegionAttributeDescription": {
+            "called": 204,
+            "success": 103
+        },
+        "CountGivenObject": {
+            "called": 154,
+            "success": 24
+        },
+        "ChangeDetection": {
+            "called": 253,
+            "success": 62
+        },
+        "SegmentObjectPixels": {
+            "called": 28,
+            "success": 4
+        },
+        "ObjectDetection": {
+            "called": 10,
+            "success": 0
+        },
+        "GetAreaBoundary": {
+            "called": 708,
+            "success": 675
+        },
+        "AddPoisLayer": {
+            "called": 1105,
+            "success": 1067
+        },
+        "ComputeDistance": {
+            "called": 541,
+            "success": 482
+        },
+        "DisplayOnMap": {
+            "called": 31,
+            "success": 30
+        },
+        "AddIndexLayer": {
+            "called": 250,
+            "success": 247
+        },
+        "ComputeIndexChange": {
+            "called": 124,
+            "success": 123
+        },
+        "ShowIndexLayer": {
+            "called": 36,
+            "success": 33
+        },
+        "GetBboxFromGeotiff": {
+            "called": 32,
+            "success": 31
+        },
+        "DisplayOnGeotiff": {
+            "called": 20,
+            "success": 20
+        },
+        "Terminate": {
+            "called": 1136,
+            "success": 0
+        }
+    }
+}
